@@ -1,0 +1,1436 @@
+{
+  "status": {
+    "connected": true,
+    "profile": "lpc",
+    "brand": "Elli",
+    "model": "EVSE",
+    "serial": "00099999",
+    "software": null,
+    "operating_state": "normalOperation",
+    "error_code": null,
+    "power": 0,
+    "currents": [
+      0,
+      0,
+      0
+    ],
+    "voltages": null,
+    "energy": 8,
+    "energy_scope": "session",
+    "power_limit": 3500,
+    "power_limit_active": true,
+    "power_limit_until": null,
+    "current_limits": [
+      16,
+      16,
+      16
+    ],
+    "failsafe_power": 22000,
+    "failsafe_duration": 7200.0,
+    "nominal_max_power": 11524.800000000001,
+    "min_power": 800,
+    "max_power": 11654.4,
+    "min_current": 6,
+    "max_current": 16,
+    "vehicle_connected": true,
+    "charge_state": "active",
+    "charging": false,
+    "heartbeat_ok": true
+  },
+  "eebus": {
+    "device_type": "ChargingStation",
+    "use_cases": [
+      {
+        "address": {
+          "device": "d:_i:3210_Elli-00099999",
+          "entity": [
+            1
+          ]
+        },
+        "actor": "EVSE",
+        "useCaseSupport": [
+          {
+            "useCaseName": "evseCommissioningAndConfiguration",
+            "useCaseVersion": "1.0.1",
+            "useCaseAvailable": true,
+            "scenarioSupport": [
+              1,
+              2
+            ],
+            "useCaseDocumentSubRevision": "release"
+          },
+          {
+            "useCaseName": "evChargingSummary",
+            "useCaseVersion": "1.0.0",
+            "useCaseAvailable": true,
+            "scenarioSupport": [
+              1
+            ],
+            "useCaseDocumentSubRevision": "release"
+          }
+        ]
+      },
+      {
+        "address": {
+          "device": "d:_i:3210_Elli-00099999",
+          "entity": [
+            1
+          ]
+        },
+        "actor": "ControllableSystem",
+        "useCaseSupport": [
+          {
+            "useCaseName": "limitationOfPowerConsumption",
+            "useCaseVersion": "1.0.0",
+            "useCaseAvailable": true,
+            "scenarioSupport": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "useCaseDocumentSubRevision": "release"
+          }
+        ]
+      },
+      {
+        "address": {
+          "device": "d:_i:3210_Elli-00099999",
+          "entity": [
+            1
+          ]
+        },
+        "actor": "MonitoredUnit",
+        "useCaseSupport": [
+          {
+            "useCaseName": "monitoringOfPowerConsumption",
+            "useCaseVersion": "1.0.0",
+            "useCaseAvailable": true,
+            "scenarioSupport": [
+              1
+            ],
+            "useCaseDocumentSubRevision": "release"
+          }
+        ]
+      },
+      {
+        "address": {
+          "device": "d:_i:3210_Elli-00099999",
+          "entity": [
+            1,
+            1
+          ]
+        },
+        "actor": "EV",
+        "useCaseSupport": [
+          {
+            "useCaseName": "measurementOfElectricityDuringEvCharging",
+            "useCaseVersion": "1.0.1",
+            "useCaseAvailable": true,
+            "scenarioSupport": [
+              1,
+              2,
+              3
+            ],
+            "useCaseDocumentSubRevision": "release"
+          },
+          {
+            "useCaseName": "overloadProtectionByEvChargingCurrentCurtailment",
+            "useCaseVersion": "1.0.1",
+            "useCaseAvailable": true,
+            "scenarioSupport": [
+              1,
+              2,
+              3
+            ],
+            "useCaseDocumentSubRevision": "release"
+          },
+          {
+            "useCaseName": "coordinatedEvCharging",
+            "useCaseVersion": "1.0.1",
+            "useCaseAvailable": true,
+            "scenarioSupport": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "useCaseDocumentSubRevision": "release"
+          },
+          {
+            "useCaseName": "evCommissioningAndConfiguration",
+            "useCaseVersion": "1.0.1",
+            "useCaseAvailable": true,
+            "scenarioSupport": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
+            ],
+            "useCaseDocumentSubRevision": "release"
+          }
+        ]
+      }
+    ],
+    "entities": [
+      {
+        "address": [
+          0
+        ],
+        "type": "DeviceInformation",
+        "features": [
+          {
+            "id": 0,
+            "type": "NodeManagement",
+            "role": "special",
+            "functions": [
+              "nodeManagementBindingData",
+              "nodeManagementBindingDeleteCall",
+              "nodeManagementBindingRequestCall",
+              "nodeManagementDetailedDiscoveryData",
+              "nodeManagementSubscriptionData",
+              "nodeManagementSubscriptionDeleteCall",
+              "nodeManagementSubscriptionRequestCall",
+              "nodeManagementUseCaseData"
+            ],
+            "data": {
+              "nodeManagementUseCaseData": {
+                "useCaseInformation": [
+                  {
+                    "address": {
+                      "device": "d:_i:3210_Elli-00099999",
+                      "entity": [
+                        1
+                      ]
+                    },
+                    "actor": "EVSE",
+                    "useCaseSupport": [
+                      {
+                        "useCaseName": "evseCommissioningAndConfiguration",
+                        "useCaseVersion": "1.0.1",
+                        "useCaseAvailable": true,
+                        "scenarioSupport": [
+                          1,
+                          2
+                        ],
+                        "useCaseDocumentSubRevision": "release"
+                      },
+                      {
+                        "useCaseName": "evChargingSummary",
+                        "useCaseVersion": "1.0.0",
+                        "useCaseAvailable": true,
+                        "scenarioSupport": [
+                          1
+                        ],
+                        "useCaseDocumentSubRevision": "release"
+                      }
+                    ]
+                  },
+                  {
+                    "address": {
+                      "device": "d:_i:3210_Elli-00099999",
+                      "entity": [
+                        1
+                      ]
+                    },
+                    "actor": "ControllableSystem",
+                    "useCaseSupport": [
+                      {
+                        "useCaseName": "limitationOfPowerConsumption",
+                        "useCaseVersion": "1.0.0",
+                        "useCaseAvailable": true,
+                        "scenarioSupport": [
+                          1,
+                          2,
+                          3,
+                          4
+                        ],
+                        "useCaseDocumentSubRevision": "release"
+                      }
+                    ]
+                  },
+                  {
+                    "address": {
+                      "device": "d:_i:3210_Elli-00099999",
+                      "entity": [
+                        1
+                      ]
+                    },
+                    "actor": "MonitoredUnit",
+                    "useCaseSupport": [
+                      {
+                        "useCaseName": "monitoringOfPowerConsumption",
+                        "useCaseVersion": "1.0.0",
+                        "useCaseAvailable": true,
+                        "scenarioSupport": [
+                          1
+                        ],
+                        "useCaseDocumentSubRevision": "release"
+                      }
+                    ]
+                  },
+                  {
+                    "address": {
+                      "device": "d:_i:3210_Elli-00099999",
+                      "entity": [
+                        1,
+                        1
+                      ]
+                    },
+                    "actor": "EV",
+                    "useCaseSupport": [
+                      {
+                        "useCaseName": "measurementOfElectricityDuringEvCharging",
+                        "useCaseVersion": "1.0.1",
+                        "useCaseAvailable": true,
+                        "scenarioSupport": [
+                          1,
+                          2,
+                          3
+                        ],
+                        "useCaseDocumentSubRevision": "release"
+                      },
+                      {
+                        "useCaseName": "overloadProtectionByEvChargingCurrentCurtailment",
+                        "useCaseVersion": "1.0.1",
+                        "useCaseAvailable": true,
+                        "scenarioSupport": [
+                          1,
+                          2,
+                          3
+                        ],
+                        "useCaseDocumentSubRevision": "release"
+                      },
+                      {
+                        "useCaseName": "coordinatedEvCharging",
+                        "useCaseVersion": "1.0.1",
+                        "useCaseAvailable": true,
+                        "scenarioSupport": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5,
+                          6,
+                          7,
+                          8
+                        ],
+                        "useCaseDocumentSubRevision": "release"
+                      },
+                      {
+                        "useCaseName": "evCommissioningAndConfiguration",
+                        "useCaseVersion": "1.0.1",
+                        "useCaseAvailable": true,
+                        "scenarioSupport": [
+                          1,
+                          2,
+                          3,
+                          4,
+                          5,
+                          6,
+                          7,
+                          8
+                        ],
+                        "useCaseDocumentSubRevision": "release"
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": 1,
+            "type": "DeviceClassification",
+            "role": "server",
+            "functions": [
+              "deviceClassificationManufacturerData"
+            ],
+            "data": {}
+          }
+        ]
+      },
+      {
+        "address": [
+          1
+        ],
+        "type": "EVSE",
+        "features": [
+          {
+            "id": 1,
+            "type": "DeviceClassification",
+            "role": "server",
+            "functions": [
+              "deviceClassificationManufacturerData"
+            ],
+            "data": {
+              "deviceClassificationManufacturerData": {
+                "deviceName": "EVSE",
+                "serialNumber": "00099999",
+                "softwareRevision": "",
+                "vendorName": "Elli",
+                "vendorCode": "3210",
+                "brandName": "Elli",
+                "manufacturerLabel": "eSystems"
+              }
+            }
+          },
+          {
+            "id": 2,
+            "type": "DeviceDiagnosis",
+            "role": "server",
+            "functions": [
+              "deviceDiagnosisHeartbeatData",
+              "deviceDiagnosisStateData"
+            ],
+            "data": {
+              "deviceDiagnosisStateData": {
+                "operatingState": "normalOperation"
+              },
+              "deviceDiagnosisHeartbeatData": {
+                "timestamp": "2026-12-20T12:17:11.611Z",
+                "heartbeatCounter": 5266,
+                "heartbeatTimeout": "PT1M"
+              }
+            }
+          },
+          {
+            "id": 3,
+            "type": "DeviceClassification",
+            "role": "client",
+            "functions": [],
+            "data": {}
+          },
+          {
+            "id": 4,
+            "type": "DeviceConfiguration",
+            "role": "server",
+            "functions": [
+              "deviceConfigurationKeyValueDescriptionListData",
+              "deviceConfigurationKeyValueListData"
+            ],
+            "data": {
+              "deviceConfigurationKeyValueDescriptionListData": {
+                "deviceConfigurationKeyValueDescriptionData": [
+                  {
+                    "keyId": 1,
+                    "keyName": "failsafeConsumptionActivePowerLimit",
+                    "valueType": "scaledNumber",
+                    "unit": "W"
+                  },
+                  {
+                    "keyId": 2,
+                    "keyName": "failsafeDurationMinimum",
+                    "valueType": "duration"
+                  }
+                ]
+              },
+              "deviceConfigurationKeyValueListData": {
+                "deviceConfigurationKeyValueData": [
+                  {
+                    "keyId": 1,
+                    "value": {
+                      "scaledNumber": {
+                        "number": 22000,
+                        "scale": 0
+                      }
+                    },
+                    "isValueChangeable": true
+                  },
+                  {
+                    "keyId": 2,
+                    "value": {
+                      "duration": "PT2H"
+                    },
+                    "isValueChangeable": true
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": 5,
+            "type": "DeviceDiagnosis",
+            "role": "client",
+            "functions": [],
+            "data": {}
+          },
+          {
+            "id": 6,
+            "type": "Bill",
+            "role": "server",
+            "functions": [
+              "billConstraintsListData",
+              "billDescriptionListData",
+              "billListData"
+            ],
+            "data": {}
+          },
+          {
+            "id": 7,
+            "type": "LoadControl",
+            "role": "server",
+            "functions": [
+              "loadControlLimitDescriptionListData",
+              "loadControlLimitListData"
+            ],
+            "data": {
+              "loadControlLimitDescriptionListData": {
+                "loadControlLimitDescriptionData": [
+                  {
+                    "limitId": 10,
+                    "limitType": "signDependentAbsValueLimit",
+                    "limitCategory": "obligation",
+                    "limitDirection": "consume",
+                    "measurementId": 8,
+                    "unit": "W",
+                    "scopeType": "activePowerLimit"
+                  }
+                ]
+              },
+              "loadControlLimitListData": {
+                "loadControlLimitData": [
+                  {
+                    "limitId": 10,
+                    "isLimitChangeable": true,
+                    "isLimitActive": true,
+                    "value": {
+                      "number": 3500,
+                      "scale": 0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": 8,
+            "type": "Measurement",
+            "role": "server",
+            "functions": [
+              "measurementDescriptionListData",
+              "measurementListData"
+            ],
+            "data": {
+              "measurementDescriptionListData": {
+                "measurementDescriptionData": [
+                  {
+                    "measurementId": 8,
+                    "measurementType": "power",
+                    "commodityType": "electricity",
+                    "unit": "W",
+                    "scopeType": "acPowerTotal"
+                  }
+                ]
+              },
+              "measurementListData": {
+                "measurementData": [
+                  {
+                    "measurementId": 8,
+                    "valueType": "value",
+                    "timestamp": "2026-12-20T12:17:15.012Z",
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    },
+                    "valueSource": "measuredValue",
+                    "valueState": "normal"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": 9,
+            "type": "ElectricalConnection",
+            "role": "server",
+            "functions": [
+              "electricalConnectionCharacteristicListData",
+              "electricalConnectionDescriptionListData",
+              "electricalConnectionParameterDescriptionListData",
+              "electricalConnectionPermittedValueSetListData"
+            ],
+            "data": {
+              "electricalConnectionCharacteristicListData": {
+                "electricalConnectionCharacteristicData": [
+                  {
+                    "electricalConnectionId": 1,
+                    "parameterId": 1,
+                    "characteristicId": 1,
+                    "characteristicContext": "entity",
+                    "characteristicType": "powerConsumptionNominalMax",
+                    "value": {
+                      "number": 1152480000000,
+                      "scale": -8
+                    },
+                    "unit": "W"
+                  },
+                  {
+                    "electricalConnectionId": 1,
+                    "parameterId": 1,
+                    "characteristicId": 3,
+                    "characteristicContext": "entity",
+                    "characteristicType": "contractualConsumptionNominalMax",
+                    "value": {
+                      "number": 1152480000000,
+                      "scale": -8
+                    },
+                    "unit": "W"
+                  }
+                ]
+              },
+              "electricalConnectionDescriptionListData": {
+                "electricalConnectionDescriptionData": [
+                  {
+                    "electricalConnectionId": 0,
+                    "powerSupplyType": "ac",
+                    "acConnectedPhases": 3,
+                    "positiveEnergyDirection": "consume"
+                  }
+                ]
+              },
+              "electricalConnectionParameterDescriptionListData": {
+                "electricalConnectionParameterDescriptionData": [
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 8,
+                    "measurementId": 8,
+                    "voltageType": "ac",
+                    "acMeasuredPhases": "abc",
+                    "acMeasuredInReferenceTo": "neutral",
+                    "acMeasurementType": "real",
+                    "acMeasurementVariant": "rms",
+                    "scopeType": "acPowerTotal"
+                  }
+                ]
+              },
+              "electricalConnectionPermittedValueSetListData": {
+                "electricalConnectionPermittedValueSetData": [
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 1,
+                    "permittedValueSet": [
+                      {
+                        "value": [
+                          {
+                            "number": 0,
+                            "scale": 0
+                          }
+                        ],
+                        "range": [
+                          {
+                            "min": {
+                              "number": 6,
+                              "scale": 0
+                            },
+                            "max": {
+                              "number": 16,
+                              "scale": 0
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 3,
+                    "permittedValueSet": [
+                      {
+                        "value": [
+                          {
+                            "number": 0,
+                            "scale": 0
+                          }
+                        ],
+                        "range": [
+                          {
+                            "min": {
+                              "number": 6,
+                              "scale": 0
+                            },
+                            "max": {
+                              "number": 16,
+                              "scale": 0
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 5,
+                    "permittedValueSet": [
+                      {
+                        "value": [
+                          {
+                            "number": 0,
+                            "scale": 0
+                          }
+                        ],
+                        "range": [
+                          {
+                            "min": {
+                              "number": 6,
+                              "scale": 0
+                            },
+                            "max": {
+                              "number": 16,
+                              "scale": 0
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 8,
+                    "permittedValueSet": [
+                      {
+                        "value": [
+                          {
+                            "number": 0,
+                            "scale": 0
+                          }
+                        ],
+                        "range": [
+                          {
+                            "min": {
+                              "number": 800,
+                              "scale": 0
+                            },
+                            "max": {
+                              "number": 11654400,
+                              "scale": -3
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      },
+      {
+        "address": [
+          1,
+          1
+        ],
+        "type": "EV",
+        "features": [
+          {
+            "id": 1,
+            "type": "LoadControl",
+            "role": "server",
+            "functions": [
+              "loadControlLimitDescriptionListData",
+              "loadControlLimitListData"
+            ],
+            "data": {
+              "loadControlLimitDescriptionListData": {
+                "loadControlLimitDescriptionData": [
+                  {
+                    "limitId": 1,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "obligation",
+                    "measurementId": 1,
+                    "unit": "A",
+                    "scopeType": "overloadProtection"
+                  },
+                  {
+                    "limitId": 2,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "recommendation",
+                    "measurementId": 1,
+                    "unit": "A",
+                    "scopeType": "selfConsumption"
+                  },
+                  {
+                    "limitId": 3,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "obligation",
+                    "measurementId": 1,
+                    "unit": "A",
+                    "scopeType": "discharge"
+                  },
+                  {
+                    "limitId": 4,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "obligation",
+                    "measurementId": 2,
+                    "unit": "A",
+                    "scopeType": "overloadProtection"
+                  },
+                  {
+                    "limitId": 5,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "recommendation",
+                    "measurementId": 2,
+                    "unit": "A",
+                    "scopeType": "selfConsumption"
+                  },
+                  {
+                    "limitId": 6,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "obligation",
+                    "measurementId": 2,
+                    "unit": "A",
+                    "scopeType": "discharge"
+                  },
+                  {
+                    "limitId": 7,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "obligation",
+                    "measurementId": 3,
+                    "unit": "A",
+                    "scopeType": "overloadProtection"
+                  },
+                  {
+                    "limitId": 8,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "recommendation",
+                    "measurementId": 3,
+                    "unit": "A",
+                    "scopeType": "selfConsumption"
+                  },
+                  {
+                    "limitId": 9,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "obligation",
+                    "measurementId": 3,
+                    "unit": "A",
+                    "scopeType": "discharge"
+                  },
+                  {
+                    "limitId": 20,
+                    "limitType": "maxValueLimit",
+                    "limitCategory": "recommendation",
+                    "measurementId": 20,
+                    "unit": "W",
+                    "scopeType": "selfConsumption"
+                  }
+                ]
+              },
+              "loadControlLimitListData": {
+                "loadControlLimitData": [
+                  {
+                    "limitId": 1,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  },
+                  {
+                    "limitId": 2,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  },
+                  {
+                    "limitId": 3,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  },
+                  {
+                    "limitId": 4,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  },
+                  {
+                    "limitId": 5,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  },
+                  {
+                    "limitId": 6,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  },
+                  {
+                    "limitId": 7,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  },
+                  {
+                    "limitId": 8,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  },
+                  {
+                    "limitId": 9,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  },
+                  {
+                    "limitId": 20,
+                    "isLimitChangeable": true,
+                    "isLimitActive": false,
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": 2,
+            "type": "ElectricalConnection",
+            "role": "server",
+            "functions": [
+              "electricalConnectionCharacteristicListData",
+              "electricalConnectionDescriptionListData",
+              "electricalConnectionParameterDescriptionListData",
+              "electricalConnectionPermittedValueSetListData"
+            ],
+            "data": {
+              "electricalConnectionParameterDescriptionListData": {
+                "electricalConnectionParameterDescriptionData": [
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 1,
+                    "measurementId": 1,
+                    "voltageType": "ac",
+                    "acMeasuredPhases": "a",
+                    "acMeasuredInReferenceTo": "neutral",
+                    "acMeasurementType": "real",
+                    "acMeasurementVariant": "rms"
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 2,
+                    "measurementId": 4,
+                    "voltageType": "ac",
+                    "acMeasuredPhases": "a",
+                    "acMeasuredInReferenceTo": "neutral",
+                    "acMeasurementType": "real",
+                    "acMeasurementVariant": "rms"
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 3,
+                    "measurementId": 2,
+                    "voltageType": "ac",
+                    "acMeasuredPhases": "b",
+                    "acMeasuredInReferenceTo": "neutral",
+                    "acMeasurementType": "real",
+                    "acMeasurementVariant": "rms"
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 4,
+                    "measurementId": 5,
+                    "voltageType": "ac",
+                    "acMeasuredPhases": "b",
+                    "acMeasuredInReferenceTo": "neutral",
+                    "acMeasurementType": "real",
+                    "acMeasurementVariant": "rms"
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 5,
+                    "measurementId": 3,
+                    "voltageType": "ac",
+                    "acMeasuredPhases": "c",
+                    "acMeasuredInReferenceTo": "neutral",
+                    "acMeasurementType": "real",
+                    "acMeasurementVariant": "rms"
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 6,
+                    "measurementId": 6,
+                    "voltageType": "ac",
+                    "acMeasuredPhases": "c",
+                    "acMeasuredInReferenceTo": "neutral",
+                    "acMeasurementType": "real",
+                    "acMeasurementVariant": "rms"
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 7,
+                    "measurementId": 7,
+                    "voltageType": "ac",
+                    "acMeasuredPhases": "abc",
+                    "acMeasuredInReferenceTo": "neutral",
+                    "acMeasurementType": "real",
+                    "acMeasurementVariant": "rms"
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 20,
+                    "measurementId": 20,
+                    "voltageType": "ac",
+                    "acMeasuredPhases": "abc",
+                    "acMeasuredInReferenceTo": "neutral",
+                    "acMeasurementType": "real",
+                    "acMeasurementVariant": "rms"
+                  }
+                ]
+              },
+              "electricalConnectionPermittedValueSetListData": {
+                "electricalConnectionPermittedValueSetData": [
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 1,
+                    "permittedValueSet": [
+                      {
+                        "value": [
+                          {
+                            "number": 0,
+                            "scale": 0
+                          }
+                        ],
+                        "range": [
+                          {
+                            "min": {
+                              "number": 6,
+                              "scale": 0
+                            },
+                            "max": {
+                              "number": 16,
+                              "scale": 0
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 3,
+                    "permittedValueSet": [
+                      {
+                        "value": [
+                          {
+                            "number": 0,
+                            "scale": 0
+                          }
+                        ],
+                        "range": [
+                          {
+                            "min": {
+                              "number": 6,
+                              "scale": 0
+                            },
+                            "max": {
+                              "number": 16,
+                              "scale": 0
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 5,
+                    "permittedValueSet": [
+                      {
+                        "value": [
+                          {
+                            "number": 0,
+                            "scale": 0
+                          }
+                        ],
+                        "range": [
+                          {
+                            "min": {
+                              "number": 6,
+                              "scale": 0
+                            },
+                            "max": {
+                              "number": 16,
+                              "scale": 0
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "electricalConnectionId": 0,
+                    "parameterId": 20,
+                    "permittedValueSet": [
+                      {
+                        "value": [
+                          {
+                            "number": 0,
+                            "scale": 0
+                          }
+                        ],
+                        "range": [
+                          {
+                            "min": {
+                              "number": 1456800,
+                              "scale": -3
+                            },
+                            "max": {
+                              "number": 11654400,
+                              "scale": -3
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              "electricalConnectionDescriptionListData": {
+                "electricalConnectionDescriptionData": [
+                  {
+                    "electricalConnectionId": 0,
+                    "powerSupplyType": "ac",
+                    "acConnectedPhases": 3,
+                    "positiveEnergyDirection": "consume"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": 3,
+            "type": "Measurement",
+            "role": "server",
+            "functions": [
+              "measurementDescriptionListData",
+              "measurementListData"
+            ],
+            "data": {
+              "measurementDescriptionListData": {
+                "measurementDescriptionData": [
+                  {
+                    "measurementId": 1,
+                    "measurementType": "current",
+                    "commodityType": "electricity",
+                    "unit": "A",
+                    "scopeType": "acCurrent"
+                  },
+                  {
+                    "measurementId": 4,
+                    "measurementType": "power",
+                    "commodityType": "electricity",
+                    "unit": "W",
+                    "scopeType": "acPower"
+                  },
+                  {
+                    "measurementId": 2,
+                    "measurementType": "current",
+                    "commodityType": "electricity",
+                    "unit": "A",
+                    "scopeType": "acCurrent"
+                  },
+                  {
+                    "measurementId": 5,
+                    "measurementType": "power",
+                    "commodityType": "electricity",
+                    "unit": "W",
+                    "scopeType": "acPower"
+                  },
+                  {
+                    "measurementId": 3,
+                    "measurementType": "current",
+                    "commodityType": "electricity",
+                    "unit": "A",
+                    "scopeType": "acCurrent"
+                  },
+                  {
+                    "measurementId": 6,
+                    "measurementType": "power",
+                    "commodityType": "electricity",
+                    "unit": "W",
+                    "scopeType": "acPower"
+                  },
+                  {
+                    "measurementId": 7,
+                    "measurementType": "energy",
+                    "commodityType": "electricity",
+                    "unit": "Wh",
+                    "scopeType": "charge"
+                  },
+                  {
+                    "measurementId": 20,
+                    "measurementType": "power",
+                    "commodityType": "electricity",
+                    "unit": "W",
+                    "scopeType": "acPowerTotal"
+                  }
+                ]
+              },
+              "measurementListData": {
+                "measurementData": [
+                  {
+                    "measurementId": 1,
+                    "valueType": "value",
+                    "timestamp": "2026-12-20T12:17:15.012Z",
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    },
+                    "valueSource": "measuredValue"
+                  },
+                  {
+                    "measurementId": 4,
+                    "valueType": "value",
+                    "timestamp": "2026-12-20T12:17:15.012Z",
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    },
+                    "valueSource": "measuredValue"
+                  },
+                  {
+                    "measurementId": 2,
+                    "valueType": "value",
+                    "timestamp": "2026-12-20T12:17:15.012Z",
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    },
+                    "valueSource": "measuredValue"
+                  },
+                  {
+                    "measurementId": 5,
+                    "valueType": "value",
+                    "timestamp": "2026-12-20T12:17:15.012Z",
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    },
+                    "valueSource": "measuredValue"
+                  },
+                  {
+                    "measurementId": 3,
+                    "valueType": "value",
+                    "timestamp": "2026-12-20T12:17:15.012Z",
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    },
+                    "valueSource": "measuredValue"
+                  },
+                  {
+                    "measurementId": 6,
+                    "valueType": "value",
+                    "timestamp": "2026-12-20T12:17:15.012Z",
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    },
+                    "valueSource": "measuredValue"
+                  },
+                  {
+                    "measurementId": 7,
+                    "valueType": "value",
+                    "timestamp": "2026-12-20T12:17:15.012Z",
+                    "value": {
+                      "number": 8,
+                      "scale": 0
+                    },
+                    "valueSource": "measuredValue"
+                  },
+                  {
+                    "measurementId": 20,
+                    "valueType": "value",
+                    "timestamp": "2026-12-20T12:17:15.012Z",
+                    "value": {
+                      "number": 0,
+                      "scale": 0
+                    },
+                    "valueSource": "measuredValue"
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": 5,
+            "type": "DeviceConfiguration",
+            "role": "server",
+            "functions": [
+              "deviceConfigurationKeyValueDescriptionListData",
+              "deviceConfigurationKeyValueListData"
+            ],
+            "data": {
+              "deviceConfigurationKeyValueDescriptionListData": {
+                "deviceConfigurationKeyValueDescriptionData": [
+                  {
+                    "keyId": 1,
+                    "keyName": "asymmetricChargingSupported",
+                    "valueType": "boolean"
+                  },
+                  {
+                    "keyId": 2,
+                    "keyName": "communicationsStandard",
+                    "valueType": "string"
+                  },
+                  {
+                    "keyId": 3,
+                    "keyName": "d:_i:3210_pvMode",
+                    "valueType": "string"
+                  },
+                  {
+                    "keyId": 4,
+                    "keyName": "d:_i:3210_pvSurplusThreshold",
+                    "valueType": "scaledNumber",
+                    "unit": "W"
+                  }
+                ]
+              },
+              "deviceConfigurationKeyValueListData": {
+                "deviceConfigurationKeyValueData": [
+                  {
+                    "keyId": 1,
+                    "value": {
+                      "boolean": true
+                    }
+                  },
+                  {
+                    "keyId": 2,
+                    "value": {
+                      "string": "iec61851"
+                    }
+                  },
+                  {
+                    "keyId": 3,
+                    "value": {
+                      "string": "GridSurplusOnly"
+                    },
+                    "isValueChangeable": false
+                  },
+                  {
+                    "keyId": 4,
+                    "value": {
+                      "scaledNumber": {
+                        "number": 200,
+                        "scale": 0
+                      }
+                    },
+                    "isValueChangeable": false
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "id": 6,
+            "type": "DeviceClassification",
+            "role": "server",
+            "functions": [
+              "deviceClassificationManufacturerData"
+            ],
+            "data": {
+              "deviceClassificationManufacturerData": {
+                "deviceName": "",
+                "deviceCode": "",
+                "brandName": "",
+                "powerSource": "mains3Phase"
+              }
+            }
+          },
+          {
+            "id": 7,
+            "type": "TimeSeries",
+            "role": "server",
+            "functions": [
+              "timeSeriesConstraintsListData",
+              "timeSeriesDescriptionListData",
+              "timeSeriesListData"
+            ],
+            "data": {}
+          },
+          {
+            "id": 8,
+            "type": "IncentiveTable",
+            "role": "server",
+            "functions": [
+              "incentiveTableConstraintsData",
+              "incentiveTableData",
+              "incentiveTableDescriptionData"
+            ],
+            "data": {}
+          },
+          {
+            "id": 9,
+            "type": "DeviceDiagnosis",
+            "role": "server",
+            "functions": [
+              "deviceDiagnosisStateData"
+            ],
+            "data": {
+              "deviceDiagnosisStateData": {
+                "operatingState": "normalOperation"
+              }
+            }
+          },
+          {
+            "id": 10,
+            "type": "Identification",
+            "role": "server",
+            "functions": [
+              "identificationListData"
+            ],
+            "data": {
+              "identificationListData": {
+                "identificationData": [
+                  {
+                    "identificationId": 0,
+                    "identificationType": "eui48",
+                    "identificationValue": "02:00:00:00:00:01"
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

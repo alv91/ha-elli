@@ -7,9 +7,9 @@ import logging
 from typing import Any
 
 from elli2modbus import ElliCharger, ModbusConnectionError, ModbusError
-from ellieebus import ElliEebus
-from pyeebus.ship import is_ski_valid, normalize_ski
-from pyeebus.ship.mdns import ShipMdns, ShipService
+from ._vendor.ellieebus import ElliEebus
+from ._vendor.pyeebus.ship import is_ski_valid, normalize_ski
+from ._vendor.pyeebus.ship.mdns import ShipMdns, ShipService
 import voluptuous as vol
 
 from homeassistant.config_entries import ConfigEntry, ConfigFlow, ConfigFlowResult, OptionsFlow
@@ -19,11 +19,15 @@ from homeassistant.helpers import selector
 from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .const import (
+    CONF_BATTERY_CAPACITY,
+    CONF_CHARGING_EFFICIENCY,
     CONF_CONNECTION,
+    CONF_HOLD_LIMITS,
     CONF_SKI,
     CONF_UNIT_ID,
     CONNECTION_EEBUS,
     CONNECTION_MODBUS,
+    DEFAULT_CHARGING_EFFICIENCY,
     DEFAULT_EEBUS_PORT,
     FIRST_GEN_EEBUS_PORT,
     EEBUS_NAME,
@@ -430,7 +434,7 @@ class ElliConfigFlow(ConfigFlow, domain=DOMAIN):
     @classmethod
     @callback
     def async_supports_options_flow(cls, config_entry: ElliConfigEntry) -> bool:
-        return config_entry.data.get(CONF_CONNECTION) != CONNECTION_EEBUS
+        return True
 
     @staticmethod
     @callback
@@ -442,6 +446,8 @@ class ElliOptionsFlow(OptionsFlow):
     async def async_step_init(
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
+        if self.config_entry.data.get(CONF_CONNECTION) == CONNECTION_EEBUS:
+            return await self._async_step_eebus(user_input)
         if user_input is not None:
             return self.async_create_entry(
                 data={CONF_SCAN_INTERVAL: int(user_input[CONF_SCAN_INTERVAL])}
@@ -458,6 +464,48 @@ class ElliOptionsFlow(OptionsFlow):
                         mode=selector.NumberSelectorMode.BOX,
                     )
                 )
+            }
+        )
+        return self.async_show_form(step_id="init", data_schema=schema)
+
+    async def _async_step_eebus(self, user_input: dict[str, Any] | None) -> ConfigFlowResult:
+        """The car's usable battery capacity and the charging efficiency (estimated SoC), and
+        whether to hold limits back after plug-in."""
+        if user_input is not None:
+            data = {CONF_CHARGING_EFFICIENCY: int(user_input[CONF_CHARGING_EFFICIENCY]),
+                    CONF_HOLD_LIMITS: int(user_input.get(CONF_HOLD_LIMITS) or 0)}
+            if user_input.get(CONF_BATTERY_CAPACITY):
+                data[CONF_BATTERY_CAPACITY] = float(user_input[CONF_BATTERY_CAPACITY])
+            return self.async_create_entry(data=data)
+        options = self.config_entry.options
+        schema = vol.Schema(
+            {
+                vol.Optional(
+                    CONF_BATTERY_CAPACITY,
+                    description={"suggested_value": options.get(CONF_BATTERY_CAPACITY)},
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=1, max=250, step=0.1, unit_of_measurement="kWh",
+                        mode=selector.NumberSelectorMode.BOX,
+                    )
+                ),
+                vol.Required(
+                    CONF_CHARGING_EFFICIENCY,
+                    default=options.get(CONF_CHARGING_EFFICIENCY, DEFAULT_CHARGING_EFFICIENCY),
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=50, max=100, step=1, unit_of_measurement="%",
+                        mode=selector.NumberSelectorMode.BOX,
+                    )
+                ),
+                vol.Required(
+                    CONF_HOLD_LIMITS, default=options.get(CONF_HOLD_LIMITS, 0),
+                ): selector.NumberSelector(
+                    selector.NumberSelectorConfig(
+                        min=0, max=300, step=1, unit_of_measurement="s",
+                        mode=selector.NumberSelectorMode.BOX,
+                    )
+                ),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

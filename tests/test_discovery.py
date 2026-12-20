@@ -5,7 +5,7 @@ from __future__ import annotations
 from ipaddress import ip_address
 from unittest.mock import patch
 
-from pyeebus.ship.mdns import ShipService
+from custom_components.elli._vendor.pyeebus.ship.mdns import ShipService
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT

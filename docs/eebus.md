@@ -24,6 +24,20 @@ Home Assistant keeps its EEBUS certificate in `.storage/elli/`. Keep it: a new c
 | Vehicle | reported while plugged in | reported while plugged in |
 | Failsafe | power and duration | none |
 
+## What the car reports (Elli Charger 2)
+
+While a car is plugged in, these entities appear as soon as the car reports their value:
+
+- **Vehicle communication:** `iec61851` (PWM only) or `iso15118-2ed1`/`iso15118-2ed2`. Only an ISO 15118 car reports a demand or a plan.
+- **Minimum charging power:** the car's minimum current per phase × phases × voltage (6 A per phase with IEC 61851, often less with ISO 15118). A non-zero limit below it gives the car 0 A, so the integration refuses to set one and says why; 0 W still pauses. The wallbox's own minimum power (800 W) does not tell. *Limit below the car's minimum* turns on when an active limit is lower, e.g. after the car fell back to IEC 61851.
+- **Energy demand (minimum / optimal / until full)**, **Charge strategy**, **Charge plan start** (all slots as attributes) and **Charging plan requested**: what an ISO 15118 car reports over coordinated EV charging. The integration only reads these, it does not send a plan.
+- **Estimated state of charge:** 100 % × (1 − demand until full ÷ usable capacity). Set the usable capacity under *Configure*. Between the car's reports, the energy charged since (× charging efficiency, default 90 %) is taken off. Attributes say it is estimated and from what.
+- **PV mode:** a setting of the Elli app (e.g. `GridSurplusOnly`), read-only.
+
+*Configure* also offers **Hold limits after plug-in** (off by default): when a car is plugged in, an active limit is lifted until the car reports how it communicates, at most for the given seconds, and then set again. Meanwhile the car may charge with full power. It is there to test whether a low limit at plug-in keeps a car from ISO 15118. *Limit held after plug-in* shows when it is holding.
+
+For a bug report, the diagnostics contain the raw TimeSeries and IncentiveTable data. The full SPINE messages of these functions are logged at debug level (*Enable debug logging*, logger `custom_components.elli._vendor.pyeebus.spine.device.payload`).
+
 ## First generation
 
 - **Power:** calculated from the currents × 230 V, because the wallbox reports none. Home Assistant also calculates *Energy (calculated)* in kWh from it.

@@ -8,7 +8,7 @@ from homeassistant.helpers.storage import Store
 
 from .const import CONF_CONNECTION, CONNECTION_EEBUS, DOMAIN
 from .coordinator import ElliConfigEntry, ElliCoordinator
-from .eebus import EebusCoordinator
+from .eebus import EebusCoordinator, connection_of
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
@@ -41,6 +41,12 @@ async def async_unload_entry(hass: HomeAssistant, entry: ElliConfigEntry) -> boo
 
 
 async def _async_reload(hass: HomeAssistant, entry: ElliConfigEntry) -> None:
+    coordinator = entry.runtime_data
+    if isinstance(coordinator, EebusCoordinator) and coordinator.connection == connection_of(entry.data):
+        # EEBUS options apply without reconnecting.
+        coordinator.apply_options()
+        coordinator.async_update_listeners()
+        return
     await hass.config_entries.async_reload(entry.entry_id)
 
 

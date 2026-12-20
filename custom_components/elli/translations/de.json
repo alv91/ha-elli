@@ -107,10 +107,16 @@
     "step": {
       "init": {
         "data": {
-          "scan_interval": "Abfrageintervall"
+          "scan_interval": "Abfrageintervall",
+          "battery_capacity": "Nutzbare Batteriekapazität des Autos",
+          "charging_efficiency": "Ladewirkungsgrad",
+          "hold_limits_after_plug_in": "Limits nach dem Einstecken zurückhalten"
         },
         "data_description": {
-          "scan_interval": "Muss deutlich kürzer sein als der Watchdog-Timeout der Wallbox (Standard 15 s), sonst fällt sie auf den Failsafe-Strom zurück."
+          "scan_interval": "Muss deutlich kürzer sein als der Watchdog-Timeout der Wallbox (Standard 15 s), sonst fällt sie auf den Failsafe-Strom zurück.",
+          "battery_capacity": "Für den geschätzten Ladezustand (EEBUS, nur Autos, die über ISO 15118 laden, melden ihren Energiebedarf). Leer lassen, um ihn nicht zu schätzen.",
+          "charging_efficiency": "Anteil der Energie aus der Wallbox, der in der Batterie ankommt, um den Ladezustand zwischen den Meldungen des Autos zu schätzen.",
+          "hold_limits_after_plug_in": "Elli Charger 2: ein aktives Limit beim Einstecken eines Autos aufheben und wieder setzen, sobald das Auto meldet, wie es kommuniziert (ISO 15118 oder IEC 61851), spätestens nach so vielen Sekunden. Bis dahin kann das Auto mit voller Leistung laden. 0 = aus. Experimentell: prüft, ob ein niedriges Limit beim Einstecken ISO 15118 verhindert."
         }
       }
     }
@@ -128,6 +134,15 @@
       },
       "connected": {
         "name": "EEBUS verbunden"
+      },
+      "plan_requested": {
+        "name": "Ladeplan angefordert"
+      },
+      "limit_below_minimum": {
+        "name": "Limit unter dem Minimum des Autos"
+      },
+      "limit_held": {
+        "name": "Limit nach dem Einstecken zurückgehalten"
       }
     },
     "number": {
@@ -214,6 +229,39 @@
       },
       "charge_state": {
         "name": "Ladezustand"
+      },
+      "communication_standard": {
+        "name": "Kommunikation mit dem Fahrzeug"
+      },
+      "pv_mode": {
+        "name": "PV-Modus"
+      },
+      "energy_demand_min": {
+        "name": "Energiebedarf (Minimum)"
+      },
+      "energy_demand_optimal": {
+        "name": "Energiebedarf (optimal)"
+      },
+      "energy_demand_max": {
+        "name": "Energiebedarf (bis voll)"
+      },
+      "charge_strategy": {
+        "name": "Ladestrategie",
+        "state": {
+          "no_demand": "Kein Bedarf",
+          "direct_charging": "Direktladen",
+          "min_soc": "Mindestladezustand",
+          "timed_charging": "Zeitgesteuertes Laden"
+        }
+      },
+      "charge_plan": {
+        "name": "Beginn des Ladeplans"
+      },
+      "estimated_soc": {
+        "name": "Geschätzter Ladezustand"
+      },
+      "effective_min_power": {
+        "name": "Mindestladeleistung"
       }
     },
     "switch": {
@@ -228,6 +276,9 @@
   "exceptions": {
     "failsafe_out_of_range": {
       "message": "Failsafe-Strom muss 0 (Laden stoppen) oder mindestens {min} A sein."
+    },
+    "limit_below_minimum": {
+      "message": "{power} W liegen unter den {minimum} W, die das Auto zum Laden braucht ({current} A je Phase x {phases} Phasen, {standard}); das Auto würde nicht laden. 0 W zum Pausieren oder mindestens {minimum} W verwenden."
     }
   }
 }

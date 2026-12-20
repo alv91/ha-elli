@@ -6,8 +6,8 @@ import asyncio
 from ipaddress import ip_address
 from unittest.mock import patch
 
-from ellieebus.simulator import SimulatedElli
-from pyeebus.ship import Identity
+from custom_components.elli._vendor.ellieebus.simulator import SimulatedElli
+from custom_components.elli._vendor.pyeebus.ship import Identity
 import pytest
 
 from homeassistant import config_entries
@@ -135,8 +135,18 @@ async def test_eebus_setup_and_control(hass, elli):
     await _wait(lambda: _state(hass, "number.elli_wallbox_failsafe_power") == "4200"
                 and _state(hass, "number.elli_wallbox_failsafe_duration") == "3.0")
 
-    # no options for EEBUS, reconfigure keeps the SKI
-    assert not config_entries.HANDLERS[DOMAIN].async_supports_options_flow(entry)
+    # EEBUS options (estimated SoC, holding limits) apply without reconnecting
+    assert config_entries.HANDLERS[DOMAIN].async_supports_options_flow(entry)
+    client = entry.runtime_data.client
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["type"] is FlowResultType.FORM and result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"battery_capacity": 37, "charging_efficiency": 90, "hold_limits_after_plug_in": 0})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert dict(entry.options) == {"battery_capacity": 37.0, "charging_efficiency": 90,
+                                   "hold_limits_after_plug_in": 0}
+    assert entry.runtime_data.client is client and client.hold_limits_after_plug_in is None
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
 
@@ -184,8 +194,8 @@ async def test_eebus_pairing_not_done(hass, elli):
 
 async def test_eebus_first_generation(hass, socket_enabled):
     """ha-elli #3: a first-generation wallbox, set up while no car is plugged in."""
-    from pyeebus.simulator import SimulatedEVSE
-    from pyeebus.spine import Role
+    from custom_components.elli._vendor.pyeebus.simulator import SimulatedEVSE
+    from custom_components.elli._vendor.pyeebus.spine import Role
 
     from custom_components.elli.diagnostics import async_get_config_entry_diagnostics
 

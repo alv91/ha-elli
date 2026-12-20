@@ -13,15 +13,12 @@
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/frane/ha-elli/issues",
   "loggers": [
-    "elli2modbus",
-    "ellieebus",
-    "pyeebus"
+    "elli2modbus"
   ],
   "requirements": [
-    "elli-2-modbus==0.1.0",
-    "elli-eebus==0.1.6"
+    "elli-2-modbus==0.1.0"
   ],
-  "version": "0.1.10",
+  "version": "0.2.0",
   "zeroconf": [
     {
       "type": "_ship._tcp.local.",

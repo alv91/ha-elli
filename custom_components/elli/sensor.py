@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from elli2modbus import ChargerStatus, ChargingState
-from ellieebus import ElliStatus
+from ._vendor.ellieebus import ElliStatus
 
 from homeassistant.components.sensor import (
     RestoreSensor,
@@ -17,6 +17,7 @@ from homeassistant.components.sensor import (
     SensorStateClass,
 )
 from homeassistant.const import (
+    PERCENTAGE,
     EntityCategory,
     UnitOfElectricCurrent,
     UnitOfElectricPotential,
@@ -29,9 +30,11 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.util import dt as dt_util
 
+from .const import CONF_BATTERY_CAPACITY, CONF_CHARGING_EFFICIENCY, DEFAULT_CHARGING_EFFICIENCY
 from .coordinator import ElliConfigEntry, ElliCoordinator
 from .eebus import EebusCoordinator, EebusEntity, add_when_reported
 from .entity import ElliEntity
+from .soc import SocEstimate, estimate_soc
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -180,6 +183,49 @@ EEBUS_SENSORS: tuple[EebusSensorDescription, ...] = (
     ),
     *(_eebus_phase("current", i) for i in range(3)),
     *(_eebus_phase("voltage", i) for i in range(3)),
+    # What the car reports (coordinated EV charging); only ISO 15118 cars report a demand.
+    EebusSensorDescription(
+        key="communication_standard",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        optional=True,
+        value_fn=lambda d: d.communication_standard,
+    ),
+    EebusSensorDescription(
+        # the car's minimum current per phase x phases x voltage: a lower non-zero limit gives
+        # 0 A (not the wallbox's minimum power, which stays the same)
+        key="effective_min_power",
+        device_class=SensorDeviceClass.POWER,
+        native_unit_of_measurement=UnitOfPower.WATT,
+        state_class=SensorStateClass.MEASUREMENT,
+        suggested_display_precision=0,
+        optional=True,
+        value_fn=lambda d: d.effective_min_power,
+    ),
+    EebusSensorDescription(
+        key="pv_mode",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        optional=True,
+        value_fn=lambda d: d.pv_mode,
+    ),
+    *(
+        EebusSensorDescription(
+            key=f"energy_demand_{kind}",
+            device_class=SensorDeviceClass.ENERGY,
+            native_unit_of_measurement=UnitOfEnergy.WATT_HOUR,
+            suggested_unit_of_measurement=UnitOfEnergy.KILO_WATT_HOUR,
+            suggested_display_precision=1,
+            optional=True,
+            value_fn=lambda d, kind=kind: getattr(d, f"energy_demand_{kind}"),
+        )
+        for kind in ("min", "optimal", "max")
+    ),
+    EebusSensorDescription(
+        key="charge_strategy",
+        device_class=SensorDeviceClass.ENUM,
+        options=["no_demand", "direct_charging", "min_soc", "timed_charging"],
+        optional=True,
+        value_fn=lambda d: d.charge_strategy,
+    ),
 )
 
 
@@ -191,6 +237,11 @@ async def async_setup_entry(
     coordinator = entry.runtime_data
     if isinstance(coordinator, EebusCoordinator):
         add_when_reported(coordinator, entry, async_add_entities, EEBUS_SENSORS, EebusSensor)
+        add_when_reported(coordinator, entry, async_add_entities, (
+            EebusSensorDescription(key="charge_plan", optional=True, value_fn=lambda d: d.charge_plan),
+            EebusSensorDescription(key="estimated_soc", optional=True,
+                                   value_fn=lambda d: soc_estimate(d, entry.options)),
+        ), lambda c, d: ChargePlanSensor(c) if d.key == "charge_plan" else EstimatedSocSensor(c))
         async_add_entities([EebusEnergySensor(coordinator)])
         return
     async_add_entities(ElliSensor(coordinator, desc) for desc in SENSORS)
@@ -286,3 +337,81 @@ class EebusEnergySensor(EebusEntity, RestoreSensor):
     @property
     def native_value(self) -> float:
         return round(self._energy.wh, 1)
+
+
+def soc_estimate(status: ElliStatus | None, options) -> SocEstimate | None:
+    if status is None:
+        return None
+    return estimate_soc(status.energy_demand_max, options.get(CONF_BATTERY_CAPACITY), status.energy_demand_baseline,
+                        status.energy if status.energy_scope == "session" else None,
+                        options.get(CONF_CHARGING_EFFICIENCY, DEFAULT_CHARGING_EFFICIENCY))
+
+
+class EstimatedSocSensor(EebusEntity, SensorEntity):
+    """State of charge estimated from the car's energy demand and the usable capacity.
+
+    Not measured: the car reports how much energy it needs until full (ISO 15118), at
+    plug-in and on renegotiation; in between the energy charged since is taken off.
+    """
+
+    _attr_device_class = SensorDeviceClass.BATTERY
+    _attr_native_unit_of_measurement = PERCENTAGE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_suggested_display_precision = 0
+
+    def __init__(self, coordinator: EebusCoordinator) -> None:
+        super().__init__(coordinator, "estimated_soc")
+
+    @property
+    def _estimate(self) -> SocEstimate | None:
+        return soc_estimate(self.coordinator.data, self.coordinator.config_entry.options)
+
+    @property
+    def native_value(self) -> float | None:
+        estimate = self._estimate
+        return estimate.soc if estimate else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        status, estimate = self.coordinator.data, self._estimate
+        options = self.coordinator.config_entry.options
+        baseline = status.energy_demand_baseline if status else None
+        return {
+            "estimated": True,
+            "source": estimate.source if estimate else None,
+            "max_demand_wh": status.energy_demand_max if status else None,
+            "demand_reported_at": dt_util.utc_from_timestamp(baseline.at).isoformat() if baseline else None,
+            "energy_since_demand_wh": estimate.energy_since_demand if estimate else None,
+            "usable_capacity_kwh": options.get(CONF_BATTERY_CAPACITY),
+            "charging_efficiency_pct": options.get(CONF_CHARGING_EFFICIENCY, DEFAULT_CHARGING_EFFICIENCY),
+        }
+
+
+class ChargePlanSensor(EebusEntity, SensorEntity):
+    """The car's own charge plan: when it plans to start charging, with all slots as attributes."""
+
+    _attr_device_class = SensorDeviceClass.TIMESTAMP
+
+    def __init__(self, coordinator: EebusCoordinator) -> None:
+        super().__init__(coordinator, "charge_plan")
+
+    @property
+    def native_value(self) -> datetime | None:
+        plan = self.coordinator.data.charge_plan if self.coordinator.data else None
+        start = next((slot.start for slot in plan or () if slot.power), None)
+        return dt_util.utc_from_timestamp(start) if start is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        plan = self.coordinator.data.charge_plan if self.coordinator.data else None
+        if plan is None:
+            return {"slots": None}
+
+        def iso(value: float | None) -> str | None:
+            return dt_util.utc_from_timestamp(value).isoformat() if value is not None else None
+
+        energy = sum(slot.power * (slot.end - slot.start) / 3600 for slot in plan
+                     if slot.power and slot.end is not None)
+        return {"slots": [{"start": iso(slot.start), "end": iso(slot.end), "power_w": slot.power}
+                          for slot in plan],
+                "planned_energy_wh": round(energy, 1)}

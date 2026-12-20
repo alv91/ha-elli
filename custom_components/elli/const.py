@@ -29,3 +29,11 @@ FIRST_GEN_EEBUS_PORT: Final = 4712  # SHIP port of the first generation (no Modb
 EEBUS_NAME: Final = "home-assistant"  # how we appear in the wallbox's list of EEBUS devices
 EEBUS_PAIR_TIMEOUT: Final = 30  # s to wait for the wallbox after the user paired
 EEBUS_SETUP_WAIT: Final = 15  # s to wait for the first data when the entry is set up
+
+# Estimated state of charge from the car's energy demand (EEBUS, ISO 15118 cars only)
+CONF_BATTERY_CAPACITY: Final = "battery_capacity"  # kWh usable, no default: the user knows the car
+CONF_CHARGING_EFFICIENCY: Final = "charging_efficiency"  # %, from the wallbox to the battery
+DEFAULT_CHARGING_EFFICIENCY: Final = 90
+# s to hold an active limit back after a car is plugged in, until it reports its communication
+# standard (EEBUS, Elli Charger 2). 0 = off: limits stay as they are.
+CONF_HOLD_LIMITS: Final = "hold_limits_after_plug_in"

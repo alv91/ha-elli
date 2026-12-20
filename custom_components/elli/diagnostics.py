@@ -11,7 +11,8 @@ from homeassistant.core import HomeAssistant
 from .coordinator import ElliConfigEntry
 from .eebus import EebusCoordinator
 
-TO_REDACT = {"serial", "serialNumber", "identificationValue", "ski", "host", "macAddress"}
+# "device": SPINE device addresses such as d:_i:3210_Elli-<serial number>
+TO_REDACT = {"serial", "serialNumber", "identificationValue", "ski", "host", "macAddress", "device"}
 
 
 def _eebus_device(coordinator: EebusCoordinator) -> dict[str, Any] | None:
@@ -51,5 +52,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ElliCon
         "status": asdict(data) if data is not None else None,
     }
     if isinstance(coordinator, EebusCoordinator):
+        result["options"] = dict(entry.options)
         result["eebus"] = _eebus_device(coordinator)
+        # coordinated EV charging: parsed, and the raw TimeSeries and IncentiveTable data
+        result["cevc"] = coordinator.client.cevc_details() if coordinator.client is not None else None
     return async_redact_data(result, TO_REDACT)

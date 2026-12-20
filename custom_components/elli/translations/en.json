@@ -107,10 +107,16 @@
     "step": {
       "init": {
         "data": {
-          "scan_interval": "Polling interval"
+          "scan_interval": "Polling interval",
+          "battery_capacity": "Usable battery capacity of the car",
+          "charging_efficiency": "Charging efficiency",
+          "hold_limits_after_plug_in": "Hold limits after plug-in"
         },
         "data_description": {
-          "scan_interval": "Must be well below the wallbox watchdog timeout (default 15 s), otherwise it falls back to the failsafe current."
+          "scan_interval": "Must be well below the wallbox watchdog timeout (default 15 s), otherwise it falls back to the failsafe current.",
+          "battery_capacity": "For the estimated state of charge (EEBUS, only cars that charge over ISO 15118 report their energy demand). Leave empty to not estimate it.",
+          "charging_efficiency": "Share of the energy from the wallbox that reaches the battery, to estimate the state of charge between the car's reports.",
+          "hold_limits_after_plug_in": "Elli Charger 2: lift an active limit when a car is plugged in and set it again once the car reports how it communicates (ISO 15118 or IEC 61851), at the latest after this many seconds. Meanwhile the car may charge with full power. 0 = off. Experimental: tests whether a low limit at plug-in stops ISO 15118."
         }
       }
     }
@@ -128,6 +134,15 @@
       },
       "connected": {
         "name": "EEBUS connected"
+      },
+      "plan_requested": {
+        "name": "Charging plan requested"
+      },
+      "limit_below_minimum": {
+        "name": "Limit below the car's minimum"
+      },
+      "limit_held": {
+        "name": "Limit held after plug-in"
       }
     },
     "number": {
@@ -214,6 +229,39 @@
       },
       "charge_state": {
         "name": "Charge state"
+      },
+      "communication_standard": {
+        "name": "Vehicle communication"
+      },
+      "pv_mode": {
+        "name": "PV mode"
+      },
+      "energy_demand_min": {
+        "name": "Energy demand (minimum)"
+      },
+      "energy_demand_optimal": {
+        "name": "Energy demand (optimal)"
+      },
+      "energy_demand_max": {
+        "name": "Energy demand (until full)"
+      },
+      "charge_strategy": {
+        "name": "Charge strategy",
+        "state": {
+          "no_demand": "No demand",
+          "direct_charging": "Direct charging",
+          "min_soc": "Minimum SoC",
+          "timed_charging": "Timed charging"
+        }
+      },
+      "charge_plan": {
+        "name": "Charge plan start"
+      },
+      "estimated_soc": {
+        "name": "Estimated state of charge"
+      },
+      "effective_min_power": {
+        "name": "Minimum charging power"
       }
     },
     "switch": {
@@ -228,6 +276,9 @@
   "exceptions": {
     "failsafe_out_of_range": {
       "message": "Failsafe current must be 0 (stop charging) or at least {min} A."
+    },
+    "limit_below_minimum": {
+      "message": "{power} W is below the {minimum} W the car needs to charge ({current} A per phase x {phases} phases, {standard}); the car would stop charging. Use 0 W to pause or at least {minimum} W."
     }
   }
 }

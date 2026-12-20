@@ -76,7 +76,11 @@ Troubleshooting for [Modbus](https://github.com/frane/ha-elli/blob/main/docs/mod
 
 ## Development
 
-The protocol code lives in [elli-2-modbus](https://github.com/frane/elli-2-modbus) and [elli-eebus](https://github.com/frane/elli-eebus).
+The protocol code lives in [elli-2-modbus](https://github.com/frane/elli-2-modbus) and [elli-eebus](https://github.com/frane/elli-eebus). elli-eebus and pyeebus are vendored into `custom_components/elli/_vendor` (Home Assistant then runs exactly that code and an older copy from PyPI cannot shadow it). After changing them, copy them again:
+
+```bash
+python scripts/vendor.py ../pyeebus ../elli-eebus
+```
 
 ```bash
 python3 -m venv .venv && . .venv/bin/activate

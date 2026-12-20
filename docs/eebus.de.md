@@ -24,6 +24,20 @@ Home Assistant legt sein EEBUS-Zertifikat unter `.storage/elli/` ab. Behalten: E
 | Fahrzeug | wird gemeldet, solange angesteckt | wird gemeldet, solange angesteckt |
 | Failsafe | Leistung und Dauer | keiner |
 
+## Was das Auto meldet (Elli Charger 2)
+
+Solange ein Auto angesteckt ist, erscheinen diese Entitäten, sobald das Auto ihren Wert meldet:
+
+- **Kommunikation mit dem Fahrzeug:** `iec61851` (nur PWM) oder `iso15118-2ed1`/`iso15118-2ed2`. Nur ein Auto mit ISO 15118 meldet Energiebedarf oder Ladeplan.
+- **Mindestladeleistung:** Mindeststrom je Phase des Autos × Phasen × Spannung (6 A je Phase mit IEC 61851, mit ISO 15118 oft weniger). Ein Limit über 0 darunter ergibt 0 A für das Auto, deshalb setzt die Integration so eines nicht und sagt warum; 0 W pausiert weiterhin. Die Mindestleistung der Wallbox selbst (800 W) sagt darüber nichts. *Limit unter dem Minimum des Autos* geht an, wenn ein aktives Limit darunter liegt, z. B. nachdem das Auto auf IEC 61851 zurückgefallen ist.
+- **Energiebedarf (Minimum / optimal / bis voll)**, **Ladestrategie**, **Beginn des Ladeplans** (alle Abschnitte als Attribute) und **Ladeplan angefordert**: was ein Auto mit ISO 15118 über koordiniertes Laden meldet. Die Integration liest diese Werte nur, sie schickt keinen Plan.
+- **Geschätzter Ladezustand:** 100 % × (1 − Bedarf bis voll ÷ nutzbare Kapazität). Die nutzbare Kapazität unter *Konfigurieren* eintragen. Zwischen den Meldungen des Autos wird die seitdem geladene Energie (× Ladewirkungsgrad, Standard 90 %) abgezogen. Die Attribute zeigen, dass er geschätzt ist und woraus.
+- **PV-Modus:** eine Einstellung der Elli-App (z. B. `GridSurplusOnly`), nur lesbar.
+
+*Konfigurieren* bietet außerdem **Limits nach dem Einstecken zurückhalten** (standardmäßig aus): beim Einstecken eines Autos wird ein aktives Limit aufgehoben, bis das Auto meldet, wie es kommuniziert, höchstens für die angegebenen Sekunden, und dann wieder gesetzt. Bis dahin kann das Auto mit voller Leistung laden. Damit lässt sich prüfen, ob ein niedriges Limit beim Einstecken ein Auto von ISO 15118 abhält. *Limit nach dem Einstecken zurückgehalten* zeigt, wann zurückgehalten wird.
+
+Für einen Fehlerbericht enthält die Diagnose die rohen TimeSeries- und IncentiveTable-Daten. Die vollständigen SPINE-Nachrichten dieser Funktionen werden auf Debug-Ebene protokolliert (*Debug-Protokollierung aktivieren*, Logger `custom_components.elli._vendor.pyeebus.spine.device.payload`).
+
 ## Erste Generation
 
 - **Leistung:** aus den Strömen × 230 V berechnet, weil die Wallbox keine meldet. Daraus berechnet Home Assistant auch *Energie (berechnet)* in kWh.

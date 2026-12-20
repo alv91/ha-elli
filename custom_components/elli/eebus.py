@@ -8,9 +8,9 @@ import logging
 from pathlib import Path
 from typing import Any
 
-from ellieebus import ElliEebus, ElliError, ElliStatus
-from pyeebus.spine import SpineError
-from pyeebus.usecases import DataNotAvailable
+from ._vendor.ellieebus import ElliEebus, ElliError, ElliStatus, LimitBelowMinimum
+from ._vendor.pyeebus.spine import SpineError
+from ._vendor.pyeebus.usecases import DataNotAvailable
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT
@@ -19,7 +19,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.update_coordinator import CoordinatorEntity, DataUpdateCoordinator
 
-from .const import CONF_SKI, DOMAIN, EEBUS_NAME, EEBUS_SETUP_WAIT, MANUFACTURER
+from .const import CONF_HOLD_LIMITS, CONF_SKI, DOMAIN, EEBUS_NAME, EEBUS_SETUP_WAIT, MANUFACTURER
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,6 +45,10 @@ async def async_create_client(hass: HomeAssistant, ski: str, host: str, port: in
     )
 
 
+def connection_of(data) -> tuple:
+    return data.get(CONF_HOST), data.get(CONF_PORT), data.get(CONF_SKI)
+
+
 class EebusCoordinator(DataUpdateCoordinator[ElliStatus]):
     """Push based: the wallbox reports changes, nothing is polled."""
 
@@ -55,10 +59,13 @@ class EebusCoordinator(DataUpdateCoordinator[ElliStatus]):
         self.client: ElliEebus | None = None
         self._unsub = None
         self.target_power: float | None = None  # W the user wants while the limit is on
+        self.connection: tuple | None = None  # (host, port, SKI) the client was created with
 
     async def _async_setup(self) -> None:
         data = self.config_entry.data
+        self.connection = connection_of(data)
         self.client = await async_create_client(self.hass, data[CONF_SKI], data[CONF_HOST], data[CONF_PORT])
+        self.apply_options()
         self._unsub = self.client.add_listener(self.async_set_updated_data)
         await self.client.start()
         try:
@@ -81,10 +88,29 @@ class EebusCoordinator(DataUpdateCoordinator[ElliStatus]):
             await client.stop()
         await super().async_shutdown()
 
+    @callback
+    def apply_options(self) -> None:
+        """Options the client takes while connected."""
+        if self.client is not None:
+            self.client.hold_limits_after_plug_in = self.config_entry.options.get(CONF_HOLD_LIMITS) or None
+
     # control
     async def _call(self, coro) -> None:
         try:
             await coro
+        except LimitBelowMinimum as err:
+            raise ServiceValidationError(
+                str(err),
+                translation_domain=DOMAIN,
+                translation_key="limit_below_minimum",
+                translation_placeholders={
+                    "power": f"{err.watts:.0f}",
+                    "minimum": f"{err.minimum:.0f}",
+                    "current": f"{err.min_current:g}",
+                    "phases": str(err.phases),
+                    "standard": err.communication_standard or "unknown",
+                },
+            ) from err
         except ValueError as err:
             raise ServiceValidationError(str(err)) from err
         except (ElliError, DataNotAvailable) as err:
@@ -104,9 +130,13 @@ class EebusCoordinator(DataUpdateCoordinator[ElliStatus]):
         return (d.max_power or d.nominal_max_power or 11000.0) if d else 11000.0
 
     async def async_set_target_power(self, watts: float) -> None:
-        self.target_power = watts
+        previous, self.target_power = self.target_power, watts
         if self.limit_active:
-            await self._call(self.client.set_power_limit(watts))
+            try:
+                await self._call(self.client.set_power_limit(watts))
+            except HomeAssistantError:
+                self.target_power = previous
+                raise
         else:
             self.async_update_listeners()
 

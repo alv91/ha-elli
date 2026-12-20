@@ -6,7 +6,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from elli2modbus import ChargerStatus
-from ellieebus import ElliStatus
+from ._vendor.ellieebus import ElliStatus
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -78,6 +78,28 @@ EEBUS_BINARY_SENSORS = (
         optional=True,
         value_fn=lambda d: d.charging,
     ),
+    EebusBinaryDescription(
+        # the car asks the energy manager for power limits or incentives (CEVC updateRequired)
+        key="plan_requested",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        optional=True,
+        value_fn=lambda d: None if d.plan_requested is None and d.incentives_requested is None
+        else bool(d.plan_requested or d.incentives_requested),
+    ),
+    EebusBinaryDescription(
+        # the active limit is non-zero but below what the car needs: it gets 0 A
+        key="limit_below_minimum",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        optional=True,
+        value_fn=lambda d: d.power_limit_below_minimum,
+    ),
+    EebusBinaryDescription(
+        # hold_limits_after_plug_in: the limit is lifted until the car reports its standard
+        key="limit_held",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        optional=True,
+        value_fn=lambda d: d.limit_held,
+    ),
 )
 
 
@@ -123,3 +145,10 @@ class EebusBinarySensor(EebusEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         return self.entity_description.value_fn(self.coordinator.data)
+
+    @property
+    def extra_state_attributes(self) -> dict | None:
+        if self.entity_description.key != "plan_requested" or self.coordinator.data is None:
+            return None
+        return {"power_limits": self.coordinator.data.plan_requested,
+                "incentives": self.coordinator.data.incentives_requested}
