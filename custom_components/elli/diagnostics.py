@@ -53,6 +53,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: ElliCon
     }
     if isinstance(coordinator, EebusCoordinator):
         result["options"] = dict(entry.options)
+        result["pause_test"] = coordinator.last_pause_test
         result["eebus"] = _eebus_device(coordinator)
         # coordinated EV charging: parsed, and the raw TimeSeries and IncentiveTable data
         result["cevc"] = coordinator.client.cevc_details() if coordinator.client is not None else None

@@ -1,0 +1,25 @@
+test_pause:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: elli
+    method:
+      required: true
+      selector:
+        select:
+          translation_key: pause_method
+          options:
+            - ev_current
+            - pv_current
+            - pv_power
+            - plan
+    pause:
+      default: 120
+      selector:
+        number:
+          min: 30
+          max: 600
+          step: 10
+          unit_of_measurement: s

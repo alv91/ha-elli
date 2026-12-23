@@ -27,7 +27,7 @@ from typing import Any
 
 from ..pyeebus.service import EebusService
 from ..pyeebus.ship import Identity, TrustStore
-from ..pyeebus.simulator import Recorder, SimulatedCEVC
+from ..pyeebus.simulator import TS_CONSTRAINTS, Recorder, SimulatedCEVC
 from ..pyeebus.spine import (
     DropMessage,
     Event,
@@ -80,6 +80,9 @@ class SimulatedElli:
             heartbeat_timeout=60.0, **node_options)
         self.nominal_max = nominal_max
         self.demand = 0.0  # W the car would draw without a limit
+        self.reactions: dict[str, str] = {}  # how the car takes being held, see _held_by
+        self._held: str | None = None
+        self._fault = False  # the car gave up until it is plugged in again
         self.evse = self.service.entities[0]
         self.evse.description = "Electric Vehicle Supply Equipment"
         self.ev: LocalEntity | None = None
@@ -219,6 +222,7 @@ class SimulatedElli:
         if self.ev is not None:
             self.device.remove_entity(self.ev)
             self.ev = None
+            self._held, self._fault = None, False
             self.cevc = None
 
     def _set_communication_standard(self, value: str, notify: bool = True) -> None:
@@ -295,8 +299,54 @@ class SimulatedElli:
 
     @property
     def power(self) -> float:
+        if self._held or self._fault:
+            return 0.0
         value, active = self.limit
         return min(self.demand, value) if active else self.demand
+
+    # How the car takes being held, per way of ellieebus.pause_test.PauseMethod: "pause" (stops
+    # and goes on), "ignore", "error" (reports an error, falls back to IEC 61851 and needs to be
+    # plugged in again) or "stuck" (stops and stays stopped). What a real car does is not known;
+    # the simulator only plays through the possible answers.
+    def _held_by(self) -> set[str]:
+        """The ways in which the energy manager holds the car now (0 A, 0 W)."""
+        if self.ev is None:
+            return set()
+        held = set()
+        f = self.ev.feature("LoadControl", Role.SERVER)
+        descs = f.data["loadControlLimitDescriptionListData"]["loadControlLimitDescriptionData"]
+        names = {("overloadProtection", "A"): "ev_current", ("selfConsumption", "A"): "pv_current",
+                 ("selfConsumption", "W"): "pv_power"}
+        kinds = {d["limitId"]: names.get((d["scopeType"], d["unit"])) for d in descs}
+        for item in f.data["loadControlLimitListData"]["loadControlLimitData"]:
+            if item.get("isLimitActive") and scaled_value(item.get("value")) == 0:
+                held.add(kinds.get(item["limitId"]))
+        series = (self.ev.feature("TimeSeries", Role.SERVER).data.get("timeSeriesListData") or {}).get(
+            "timeSeriesData") or []
+        for item in series:
+            if item.get("timeSeriesId") == TS_CONSTRAINTS and item.get("timeSeriesSlot") \
+                    and scaled_value(item["timeSeriesSlot"][0].get("maxValue")) == 0:
+                held.add("plan")
+        return held - {None}
+
+    def _react(self) -> None:
+        reactions = {self.reactions.get(way, "pause") for way in self._held_by()}
+        if "error" in reactions:
+            self._fault = True
+            self._set_communication_standard("iec61851")
+            self._set_min_current(6)
+            self._set_operating_state("failure")
+        elif reactions & {"pause", "stuck"}:
+            self._held = "stuck" if "stuck" in reactions else "pause"
+            self._set_operating_state("standby")
+        elif self._held == "pause":
+            self._held = None
+            self._set_operating_state("normalOperation")
+        self._update_power()
+
+    def _set_operating_state(self, state: str) -> None:
+        self.ev.feature("DeviceDiagnosis", Role.SERVER).set_data(
+            "deviceDiagnosisStateData", {"operatingState": state})
 
     def set_demand(self, watts: float) -> None:
         """What a connected car would draw; the reported power respects the limit."""
@@ -317,6 +367,9 @@ class SimulatedElli:
                 event.function == "loadControlLimitListData":
             _LOGGER.info("limit now %s", self.limit)
             self._update_power()
+        if event.type == EventType.DATA and event.classifier == "write" and self.ev is not None and \
+                event.function in ("loadControlLimitListData", "timeSeriesListData"):
+            self._react()
 
     async def start(self) -> None:
         await self.service.start()

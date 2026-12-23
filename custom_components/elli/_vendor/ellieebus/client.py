@@ -41,6 +41,8 @@ from ..pyeebus.usecases import (
 )
 from ..pyeebus.usecases.base import configuration_value
 
+from .pause_test import CHARGING_POWER, MAX_PAUSE, PauseMethod, PauseTest, PauseTestResult
+
 _LOGGER = logging.getLogger(__name__)
 
 DEFAULT_PORT = 4711  # the Elli's SHIP port
@@ -230,6 +232,7 @@ class ElliEebus:
         self._release: asyncio.Task | None = None
         self._state = self._load_state()
         self._state_lock = threading.Lock()
+        self._saves: set[asyncio.Future] = set()  # state being written in the background
         self._reapply = False  # first generation: write the wanted limit once the EV is readable
         self._reapply_task: asyncio.Task | None = None
         self._last_status: ElliStatus | None = None
@@ -239,6 +242,7 @@ class ElliEebus:
         self._holding = False
         self._hold_task: asyncio.Task | None = None
         self._evse_seen_at = 0.0  # monotonic
+        self._pause_test_running = False
         self.service.device.subscribe_events(self._on_spine_event)
         self.service.node.on_connected = self._wrap_connected(self.service.node.on_connected)
         self.service.node.on_disconnected = self._wrap_disconnected(self.service.node.on_disconnected)
@@ -268,6 +272,8 @@ class ElliEebus:
             if task is not None:
                 task.cancel()
         await self.service.stop()
+        if self._saves:
+            await asyncio.wait(self._saves)
 
     async def __aenter__(self) -> Self:
         await self.start()
@@ -831,6 +837,34 @@ class ElliEebus:
             raise self._below_minimum(watts, minimum)
         await self._write_power_limit(evse, watts, duration)
 
+    async def test_pause(self, method: PauseMethod | str, pause: float = 120.0, *,
+                         resume_timeout: float = 180.0, settle: float = 20.0) -> PauseTestResult:
+        """Hold the charging car once with ``method`` for ``pause`` seconds, let it go on and
+        report how it took it (Elli Charger 2, ISO 15118).
+
+        This writes to the wallbox. It is an experiment: a car that does not take the pause
+        may have to be plugged in again. See :mod:`ellieebus.pause_test`.
+        """
+        method = PauseMethod(method)
+        if not 0 < pause <= MAX_PAUSE:
+            raise ValueError(f"the pause must be between 0 and {MAX_PAUSE:.0f} s")
+        self._require_evse()
+        if self._pause_test_running:
+            raise ElliError("a pause test is already running")
+        status = self.status()
+        if self.profile != "lpc" or not status.vehicle_connected:
+            raise ElliError("no car plugged in to an Elli Charger 2")
+        if not (status.communication_standard or "").startswith("iso15118"):
+            raise ElliError(f"the car communicates with {status.communication_standard or 'an unknown standard'}, "
+                            "not ISO 15118: plug it in again")
+        if (status.power or 0) < CHARGING_POWER:
+            raise ElliError("the car is not charging: start charging first")
+        self._pause_test_running = True
+        try:
+            return await PauseTest(self, method, pause=pause, resume_timeout=resume_timeout, settle=settle).run()
+        finally:
+            self._pause_test_running = False
+
     async def set_failsafe(self, watts: float | None = None, duration: float | None = None) -> None:
         """Set the failsafe power limit (W) and/or its minimum duration (s, 2 to 24 h)."""
         evse = self._require_evse()
@@ -894,16 +928,21 @@ class ElliEebus:
             return _State()
 
     def _save_state(self) -> None:
-        text = json.dumps({"limit_until": self._state.limit_until, "current_limit": self._state.current_limit,
-                           "held_limit": self._state.held_limit})
         try:
             loop = asyncio.get_running_loop()
         except RuntimeError:
-            self._write_state(text)
+            self._write_state()
         else:  # not on the event loop (Home Assistant flags blocking file access)
-            loop.run_in_executor(None, self._write_state, text)
+            save = loop.run_in_executor(None, self._write_state)
+            self._saves.add(save)
+            save.add_done_callback(self._saves.discard)
 
-    def _write_state(self, text: str) -> None:
+    def _write_state(self) -> None:
+        # Always the current state, and never a half written file: saves may overlap.
         with contextlib.suppress(OSError), self._state_lock:
+            text = json.dumps({"limit_until": self._state.limit_until, "current_limit": self._state.current_limit,
+                               "held_limit": self._state.held_limit})
             self.state_dir.mkdir(parents=True, exist_ok=True)
-            (self.state_dir / "state.json").write_text(text)
+            part = self.state_dir / "state.json.part"
+            part.write_text(text)
+            part.replace(self.state_dir / "state.json")

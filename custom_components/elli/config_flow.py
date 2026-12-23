@@ -22,6 +22,7 @@ from .const import (
     CONF_BATTERY_CAPACITY,
     CONF_CHARGING_EFFICIENCY,
     CONF_CONNECTION,
+    CONF_EXPERIMENTAL_WRITES,
     CONF_HOLD_LIMITS,
     CONF_SKI,
     CONF_UNIT_ID,
@@ -470,10 +471,11 @@ class ElliOptionsFlow(OptionsFlow):
 
     async def _async_step_eebus(self, user_input: dict[str, Any] | None) -> ConfigFlowResult:
         """The car's usable battery capacity and the charging efficiency (estimated SoC), and
-        whether to hold limits back after plug-in."""
+        whether to hold limits back after plug-in and to allow experimental writes."""
         if user_input is not None:
             data = {CONF_CHARGING_EFFICIENCY: int(user_input[CONF_CHARGING_EFFICIENCY]),
-                    CONF_HOLD_LIMITS: int(user_input.get(CONF_HOLD_LIMITS) or 0)}
+                    CONF_HOLD_LIMITS: int(user_input.get(CONF_HOLD_LIMITS) or 0),
+                    CONF_EXPERIMENTAL_WRITES: bool(user_input.get(CONF_EXPERIMENTAL_WRITES))}
             if user_input.get(CONF_BATTERY_CAPACITY):
                 data[CONF_BATTERY_CAPACITY] = float(user_input[CONF_BATTERY_CAPACITY])
             return self.async_create_entry(data=data)
@@ -506,6 +508,9 @@ class ElliOptionsFlow(OptionsFlow):
                         mode=selector.NumberSelectorMode.BOX,
                     )
                 ),
+                vol.Required(
+                    CONF_EXPERIMENTAL_WRITES, default=options.get(CONF_EXPERIMENTAL_WRITES, False),
+                ): selector.BooleanSelector(),
             }
         )
         return self.async_show_form(step_id="init", data_schema=schema)

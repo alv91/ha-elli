@@ -59,6 +59,8 @@ class EebusCoordinator(DataUpdateCoordinator[ElliStatus]):
         self.client: ElliEebus | None = None
         self._unsub = None
         self.target_power: float | None = None  # W the user wants while the limit is on
+        self._pause_test: asyncio.Task | None = None
+        self.last_pause_test: dict[str, Any] | None = None  # for the diagnostics
         self.connection: tuple | None = None  # (host, port, SKI) the client was created with
 
     async def _async_setup(self) -> None:
@@ -80,6 +82,10 @@ class EebusCoordinator(DataUpdateCoordinator[ElliStatus]):
         return self.client.status()
 
     async def async_shutdown(self) -> None:
+        if self._pause_test is not None and not self._pause_test.done():
+            # puts back what it changed, which needs the connection
+            self._pause_test.cancel()
+            await asyncio.wait([self._pause_test], timeout=30)
         if self._unsub:
             self._unsub()
             self._unsub = None
@@ -118,6 +124,23 @@ class EebusCoordinator(DataUpdateCoordinator[ElliStatus]):
         except (SpineError, TimeoutError) as err:
             raise HomeAssistantError(f"Wallbox rejected the command: {err!r}") from err
         self.async_set_updated_data(self.client.status())
+
+    async def async_test_pause(self, method: str, pause: int) -> dict[str, Any]:
+        """Try out one way to hold the car; the result is also in the diagnostics."""
+        result: dict[str, Any] = {}
+
+        async def run() -> None:
+            self._pause_test = asyncio.create_task(self.client.test_pause(method, pause))
+            try:
+                result.update((await self._pause_test).as_dict())
+            except asyncio.CancelledError:
+                if asyncio.current_task().cancelling():
+                    raise
+                raise ElliError("the pause test was stopped") from None
+
+        await self._call(run())
+        self.last_pause_test = result
+        return result
 
     @property
     def limit_active(self) -> bool:

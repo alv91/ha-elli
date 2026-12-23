@@ -36,6 +36,8 @@ Solange ein Auto angesteckt ist, erscheinen diese Entitäten, sobald das Auto ih
 
 *Konfigurieren* bietet außerdem **Limits nach dem Einstecken zurückhalten** (standardmäßig aus): beim Einstecken eines Autos wird ein aktives Limit aufgehoben, bis das Auto meldet, wie es kommuniziert, höchstens für die angegebenen Sekunden, und dann wieder gesetzt. Bis dahin kann das Auto mit voller Leistung laden. Damit lässt sich prüfen, ob ein niedriges Limit beim Einstecken ein Auto von ISO 15118 abhält. *Limit nach dem Einstecken zurückgehalten* zeigt, wann zurückgehalten wird.
 
+**Pause testen (experimentell).** Manche Autos nehmen ein Limit von 0 W nicht als Pause, sondern als fehlende Stromversorgung, verlassen ISO 15118 und müssen neu eingesteckt werden. Die Aktion *Elli Charger: Pause testen* probiert einen anderen Weg aus, das ladende Auto anzuhalten, nimmt die Änderung zurück und meldet, ob das Auto pausiert hat, bei ISO 15118 geblieben ist und wieder geladen hat: das eigene Stromlimit des Autos (OPEV), die Limits für PV-Überschuss in A oder W (OSCEV) oder den Ladeplan (CEVC). Sie schreibt zum Auto, deshalb muss *Konfigurieren → Experimentelle Schreibzugriffe erlauben* eingeschaltet sein (standardmäßig aus). Währenddessen sollte keine andere Steuerung, z. B. über Modbus, Limits schreiben. Das letzte Ergebnis steht in der Diagnose.
+
 Für einen Fehlerbericht enthält die Diagnose die rohen TimeSeries- und IncentiveTable-Daten. Die vollständigen SPINE-Nachrichten dieser Funktionen werden auf Debug-Ebene protokolliert (*Debug-Protokollierung aktivieren*, Logger `custom_components.elli._vendor.pyeebus.spine.device.payload`).
 
 ## Erste Generation

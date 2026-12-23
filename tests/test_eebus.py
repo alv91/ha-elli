@@ -145,7 +145,7 @@ async def test_eebus_setup_and_control(hass, elli):
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert dict(entry.options) == {"battery_capacity": 37.0, "charging_efficiency": 90,
-                                   "hold_limits_after_plug_in": 0}
+                                   "hold_limits_after_plug_in": 0, "experimental_writes": False}
     assert entry.runtime_data.client is client and client.hold_limits_after_plug_in is None
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()

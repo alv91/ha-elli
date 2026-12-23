@@ -8,15 +8,17 @@ import json
 from unittest.mock import patch
 
 from custom_components.elli._vendor.ellieebus import DemandBaseline
+from custom_components.elli._vendor.ellieebus.pause_test import PauseTest
 from custom_components.elli._vendor.ellieebus.simulator import SimulatedElli
 from custom_components.elli._vendor.pyeebus.ship import Identity
+from custom_components.elli._vendor.pyeebus.spine import Role
 from custom_components.elli._vendor.pyeebus.usecases import CEVC
 import pytest
 
 from homeassistant import config_entries
 from homeassistant.const import CONF_HOST, CONF_NAME, CONF_PORT
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import entity_registry as er
 
 from custom_components.elli.const import CONF_SKI, DOMAIN
@@ -197,6 +199,67 @@ async def test_hold_option_reaches_the_client(hass, elli, entry):
     assert entry.runtime_data.client is client and client.hold_limits_after_plug_in == 60
     await set_options(hass, entry, hold_limits_after_plug_in=0)
     assert client.hold_limits_after_plug_in is None
+
+
+async def charging_iso_car(hass, elli, entry) -> None:
+    elli.plug_in("iso15118-2ed2", min_current=1.5)
+    elli.cevc.describe()
+    elli.set_demand(11000)
+    await _wait(lambda: entry.runtime_data.client.status().power == 11000
+                and entry.runtime_data.client.status().effective_min_power)
+
+
+async def pause(hass, entry, method: str) -> dict:
+    return await hass.services.async_call(
+        DOMAIN, "test_pause", {"config_entry_id": entry.entry_id, "method": method, "pause": 30},
+        blocking=True, return_response=True)
+
+
+@pytest.fixture
+def quick_pause():
+    """The action allows 30 s and more; the test does not wait that long."""
+    init = PauseTest.__init__
+
+    def quick(self, elli, method, **_times):
+        init(self, elli, method, pause=0.6, resume_timeout=1.0, settle=0.2)
+    with patch.object(PauseTest, "__init__", quick), patch.object(PauseTest, "poll", 0.05):
+        yield
+
+
+async def test_pause_action_is_off_by_default(hass, elli, entry):
+    await charging_iso_car(hass, elli, entry)
+    with pytest.raises(ServiceValidationError) as err:
+        await pause(hass, entry, "ev_current")
+    assert err.value.translation_key == "experimental_writes_off"
+    assert elli.recorder.writes == []
+
+
+@pytest.mark.parametrize("method", ["ev_current", "pv_current", "pv_power", "plan"])
+async def test_pause_action(hass, elli, entry, quick_pause, method):
+    await set_options(hass, entry, experimental_writes=True)
+    await charging_iso_car(hass, elli, entry)
+    result = await pause(hass, entry, method)
+    assert result["outcome"] == "works" and result["restored"] and result["timeline"]
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["pause_test"] == result
+
+    elli.reactions[method] = "error"
+    assert (await pause(hass, entry, method))["outcome"] == "fell_back"
+    with pytest.raises(HomeAssistantError, match="not ISO 15118"):  # the car fell back
+        await pause(hass, entry, method)
+
+
+async def test_pause_test_puts_back_when_unloaded(hass, elli, entry):
+    await set_options(hass, entry, experimental_writes=True)
+    await charging_iso_car(hass, elli, entry)
+    limits = elli.ev.feature("LoadControl", Role.SERVER).data
+    call = hass.async_create_task(pause(hass, entry, "ev_current"))
+    await _wait(lambda: elli.power == 0)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    with pytest.raises(HomeAssistantError, match="stopped"):
+        await call
+    assert not any(i["isLimitActive"] for i in limits["loadControlLimitListData"]["loadControlLimitData"])
+    assert elli.power == 11000
 
 
 def test_estimate_soc():

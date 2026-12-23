@@ -110,13 +110,15 @@
           "scan_interval": "Polling interval",
           "battery_capacity": "Usable battery capacity of the car",
           "charging_efficiency": "Charging efficiency",
-          "hold_limits_after_plug_in": "Hold limits after plug-in"
+          "hold_limits_after_plug_in": "Hold limits after plug-in",
+          "experimental_writes": "Allow experimental writes"
         },
         "data_description": {
           "scan_interval": "Must be well below the wallbox watchdog timeout (default 15 s), otherwise it falls back to the failsafe current.",
           "battery_capacity": "For the estimated state of charge (EEBUS, only cars that charge over ISO 15118 report their energy demand). Leave empty to not estimate it.",
           "charging_efficiency": "Share of the energy from the wallbox that reaches the battery, to estimate the state of charge between the car's reports.",
-          "hold_limits_after_plug_in": "Elli Charger 2: lift an active limit when a car is plugged in and set it again once the car reports how it communicates (ISO 15118 or IEC 61851), at the latest after this many seconds. Meanwhile the car may charge with full power. 0 = off. Experimental: tests whether a low limit at plug-in stops ISO 15118."
+          "hold_limits_after_plug_in": "Elli Charger 2: lift an active limit when a car is plugged in and set it again once the car reports how it communicates (ISO 15118 or IEC 61851), at the latest after this many seconds. Meanwhile the car may charge with full power. 0 = off. Experimental: tests whether a low limit at plug-in stops ISO 15118.",
+          "experimental_writes": "Allows the action “Test a pause”, which writes to the car's own limits or charge plan. Off: the integration only sets the wallbox's power limit."
         }
       }
     }
@@ -279,6 +281,42 @@
     },
     "limit_below_minimum": {
       "message": "{power} W is below the {minimum} W the car needs to charge ({current} A per phase x {phases} phases, {standard}); the car would stop charging. Use 0 W to pause or at least {minimum} W."
+    },
+    "no_eebus_entry": {
+      "message": "Choose an Elli Charger that is connected over EEBUS and loaded."
+    },
+    "experimental_writes_off": {
+      "message": "Turn on “Allow experimental writes” in the options of the integration first."
+    }
+  },
+  "services": {
+    "test_pause": {
+      "name": "Test a pause",
+      "description": "Holds the charging car once in the chosen way, lets it go on and reports how the car took it (Elli Charger 2 over EEBUS, ISO 15118). A car that does not take it may have to be plugged in again. Needs the option “Allow experimental writes”.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Wallbox",
+          "description": "The Elli Charger that is connected over EEBUS."
+        },
+        "method": {
+          "name": "Way to pause",
+          "description": "What is written to hold the car."
+        },
+        "pause": {
+          "name": "Length of the pause",
+          "description": "The car is let go after this time."
+        }
+      }
+    }
+  },
+  "selector": {
+    "pause_method": {
+      "options": {
+        "ev_current": "Current limit of the car, 0 A (OPEV)",
+        "pv_current": "PV surplus current limit, 0 A (OSCEV)",
+        "pv_power": "PV surplus power limit, 0 W",
+        "plan": "Charge plan, 0 W then full power (CEVC)"
+      }
     }
   }
 }

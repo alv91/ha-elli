@@ -1,0 +1,7 @@
+{
+  "services": {
+    "test_pause": {
+      "service": "mdi:pause-circle-outline"
+    }
+  }
+}

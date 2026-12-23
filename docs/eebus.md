@@ -36,6 +36,8 @@ While a car is plugged in, these entities appear as soon as the car reports thei
 
 *Configure* also offers **Hold limits after plug-in** (off by default): when a car is plugged in, an active limit is lifted until the car reports how it communicates, at most for the given seconds, and then set again. Meanwhile the car may charge with full power. It is there to test whether a low limit at plug-in keeps a car from ISO 15118. *Limit held after plug-in* shows when it is holding.
 
+**Test a pause (experimental).** Some cars take a 0 W limit not as a pause but as a missing power supply, leave ISO 15118 and have to be plugged in again. The action *Elli Charger: Test a pause* tries one other way to hold the car while it is charging, puts it back and returns whether the car paused, kept ISO 15118 and charged again: the car's own current limit (OPEV), the PV surplus limits in A or W (OSCEV), or its charge plan (CEVC). It writes to the car, so *Configure → Allow experimental writes* has to be on (off by default). No other controller, e.g. over Modbus, should write limits meanwhile. The last result is in the diagnostics.
+
 For a bug report, the diagnostics contain the raw TimeSeries and IncentiveTable data. The full SPINE messages of these functions are logged at debug level (*Enable debug logging*, logger `custom_components.elli._vendor.pyeebus.spine.device.payload`).
 
 ## First generation

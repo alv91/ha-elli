@@ -110,13 +110,15 @@
           "scan_interval": "Abfrageintervall",
           "battery_capacity": "Nutzbare Batteriekapazität des Autos",
           "charging_efficiency": "Ladewirkungsgrad",
-          "hold_limits_after_plug_in": "Limits nach dem Einstecken zurückhalten"
+          "hold_limits_after_plug_in": "Limits nach dem Einstecken zurückhalten",
+          "experimental_writes": "Experimentelle Schreibzugriffe erlauben"
         },
         "data_description": {
           "scan_interval": "Muss deutlich kürzer sein als der Watchdog-Timeout der Wallbox (Standard 15 s), sonst fällt sie auf den Failsafe-Strom zurück.",
           "battery_capacity": "Für den geschätzten Ladezustand (EEBUS, nur Autos, die über ISO 15118 laden, melden ihren Energiebedarf). Leer lassen, um ihn nicht zu schätzen.",
           "charging_efficiency": "Anteil der Energie aus der Wallbox, der in der Batterie ankommt, um den Ladezustand zwischen den Meldungen des Autos zu schätzen.",
-          "hold_limits_after_plug_in": "Elli Charger 2: ein aktives Limit beim Einstecken eines Autos aufheben und wieder setzen, sobald das Auto meldet, wie es kommuniziert (ISO 15118 oder IEC 61851), spätestens nach so vielen Sekunden. Bis dahin kann das Auto mit voller Leistung laden. 0 = aus. Experimentell: prüft, ob ein niedriges Limit beim Einstecken ISO 15118 verhindert."
+          "hold_limits_after_plug_in": "Elli Charger 2: ein aktives Limit beim Einstecken eines Autos aufheben und wieder setzen, sobald das Auto meldet, wie es kommuniziert (ISO 15118 oder IEC 61851), spätestens nach so vielen Sekunden. Bis dahin kann das Auto mit voller Leistung laden. 0 = aus. Experimentell: prüft, ob ein niedriges Limit beim Einstecken ISO 15118 verhindert.",
+          "experimental_writes": "Erlaubt die Aktion „Pause testen“, die eigene Limits oder den Ladeplan des Autos schreibt. Aus: die Integration setzt nur das Leistungslimit der Wallbox."
         }
       }
     }
@@ -279,6 +281,42 @@
     },
     "limit_below_minimum": {
       "message": "{power} W liegen unter den {minimum} W, die das Auto zum Laden braucht ({current} A je Phase x {phases} Phasen, {standard}); das Auto würde nicht laden. 0 W zum Pausieren oder mindestens {minimum} W verwenden."
+    },
+    "no_eebus_entry": {
+      "message": "Eine über EEBUS verbundene und geladene Elli Charger auswählen."
+    },
+    "experimental_writes_off": {
+      "message": "Zuerst in den Optionen der Integration „Experimentelle Schreibzugriffe erlauben“ einschalten."
+    }
+  },
+  "services": {
+    "test_pause": {
+      "name": "Pause testen",
+      "description": "Hält das ladende Auto einmal auf die gewählte Art an, lässt es weiterladen und meldet, wie das Auto damit umgegangen ist (Elli Charger 2 über EEBUS, ISO 15118). Ein Auto, das die Pause nicht annimmt, muss eventuell neu eingesteckt werden. Braucht die Option „Experimentelle Schreibzugriffe erlauben“.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Wallbox",
+          "description": "Die über EEBUS verbundene Elli Charger."
+        },
+        "method": {
+          "name": "Art der Pause",
+          "description": "Was geschrieben wird, um das Auto anzuhalten."
+        },
+        "pause": {
+          "name": "Dauer der Pause",
+          "description": "Nach dieser Zeit darf das Auto weiterladen."
+        }
+      }
+    }
+  },
+  "selector": {
+    "pause_method": {
+      "options": {
+        "ev_current": "Stromlimit des Autos, 0 A (OPEV)",
+        "pv_current": "Stromlimit für PV-Überschuss, 0 A (OSCEV)",
+        "pv_power": "Leistungslimit für PV-Überschuss, 0 W",
+        "plan": "Ladeplan, 0 W und danach volle Leistung (CEVC)"
+      }
     }
   }
 }

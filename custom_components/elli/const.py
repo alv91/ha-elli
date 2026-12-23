@@ -37,3 +37,5 @@ DEFAULT_CHARGING_EFFICIENCY: Final = 90
 # s to hold an active limit back after a car is plugged in, until it reports its communication
 # standard (EEBUS, Elli Charger 2). 0 = off: limits stay as they are.
 CONF_HOLD_LIMITS: Final = "hold_limits_after_plug_in"
+# Allows the actions that write more to the car than the power limit (EEBUS). Off by default.
+CONF_EXPERIMENTAL_WRITES: Final = "experimental_writes"

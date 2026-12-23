@@ -22,6 +22,7 @@ from ..spine.model import (
     Role,
     as_list,
     filter_items,
+    format_duration,
     parse_datetime,
     parse_duration,
     scaled_number,
@@ -649,8 +650,8 @@ class CEVC(UseCase):
 
     Reads what the EV reports through the EVSE: its energy demand, the constraints for a
     power limit plan and for incentives, its own charge plan, and whether it asks the
-    energy manager for a plan (``updateRequired``). This class only reads: it subscribes
-    and requests data, it never binds or writes.
+    energy manager for a plan (``updateRequired``). On its own it only reads: it subscribes
+    and requests data. It binds and writes only when :meth:`write_power_limits` is called.
 
     The Elli Charger expects the use case with actor ``CEM`` and scenarios 1 to 8; pass
     ``actor`` and ``scenario_ids`` to announce it like that instead of as eebus-go does.
@@ -848,6 +849,53 @@ class CEVC(UseCase):
         except DataNotAvailable:
             return False
         return bool(descs and descs[0].get("updateRequired"))
+
+    async def write_power_limits(self, entity: RemoteEntity | None, slots: list[DurationSlotValue],
+                                 timeout: float | None = None) -> None:
+        """Send a power limit curve, (duration s, max W) per slot starting now, for the EV's plan.
+
+        Raises ValueError for slots outside the EV's constraints (nothing is sent),
+        DataNotAvailable if the EV takes no curve and SpineError if the EVSE rejects it.
+        """
+        f = self._time_series(entity)
+        descs = [d for d in self._descriptions(entity, "constraints") if d.get("timeSeriesId") is not None]
+        if not descs:
+            raise DataNotAvailable("the EV describes no power limit time series")
+        if descs[0].get("timeSeriesWriteable") is False:
+            raise DataNotAvailable("the EV's power limit time series is not writeable")
+        self._check_slots(slots, self.time_slot_constraints(entity))
+        items, start = [], 0.0
+        for index, slot in enumerate(slots):
+            period = {"startTime": format_duration(start)}
+            start += slot.duration
+            if index == len(slots) - 1:
+                period["endTime"] = format_duration(start)
+            items.append({"timeSeriesSlotId": index, "timePeriod": period, "maxValue": scaled_number(slot.value)})
+        data = {"timeSeriesData": [{
+            "timeSeriesId": descs[0]["timeSeriesId"],
+            "timePeriod": {"startTime": "PT0S", "endTime": format_duration(start)},
+            "timeSeriesSlot": items}]}
+        ops = f.remote.operations.get(FN_TS_DATA)
+        partial = ops is not None and ops.write_partial
+        await f.write(FN_TS_DATA, data, [partial_filter()] if partial else None, timeout)
+
+    @staticmethod
+    def _check_slots(slots: list[DurationSlotValue], limits: TimeSlotConstraints) -> None:
+        if not slots:
+            raise ValueError("no slots")
+        if limits.min_slots and len(slots) < limits.min_slots:
+            raise ValueError(f"{len(slots)} slots, the EV needs at least {limits.min_slots}")
+        if limits.max_slots and len(slots) > limits.max_slots:
+            raise ValueError(f"{len(slots)} slots, the EV takes at most {limits.max_slots}")
+        for slot in slots:
+            if slot.value < 0:
+                raise ValueError("negative power")
+            if slot.duration <= 0 or slot.duration < limits.min_slot_duration:
+                raise ValueError(f"slot of {slot.duration:g} s, the EV needs at least {limits.min_slot_duration:g} s")
+            if limits.max_slot_duration and slot.duration > limits.max_slot_duration:
+                raise ValueError(f"slot of {slot.duration:g} s, the EV takes at most {limits.max_slot_duration:g} s")
+            if limits.slot_duration_step_size and slot.duration % limits.slot_duration_step_size:
+                raise ValueError(f"slot of {slot.duration:g} s is no multiple of {limits.slot_duration_step_size:g} s")
 
     def charge_plan_constraints(self, entity: RemoteEntity | None) -> list[DurationSlotValue]:
         """The power limits the EV reports for a plan: (duration s, max W) per slot."""
